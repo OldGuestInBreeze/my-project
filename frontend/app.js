@@ -222,13 +222,13 @@ createApp({
           </div>
           <el-form label-position="top" :model="loginForm" @submit.prevent>
             <el-form-item label="用户名">
-              <el-input v-model="loginForm.username" placeholder="admin" autocomplete="username" />
+              <el-input v-model="loginForm.username" placeholder="super_admin" autocomplete="username" />
             </el-form-item>
             <el-form-item label="密码">
               <el-input
                 v-model="loginForm.password"
                 type="password"
-                placeholder="Admin123!"
+                placeholder="Super123!@"
                 autocomplete="current-password"
                 show-password
               />
@@ -241,8 +241,8 @@ createApp({
             style="margin-top: 18px;"
             type="info"
             :closable="false"
-            title="默认账号：admin / Admin123!"
-            description="运维账号：ops_user / Ops123!@，普通用户：normal_user / User123!@"
+            title="超级管理员：super_admin / Super123!@"
+            description="配置管理员：config_admin / Config123!@，运维人员：ops_user / Ops123!@，业务用户：business_user / Business123!@，审计员：auditor / Audit123!@"
           />
         </div>
       </div>
@@ -926,7 +926,7 @@ createApp({
     </div>
   `,
   setup() {
-    const loginForm = reactive({ username: 'admin', password: 'Admin123!' });
+    const loginForm = reactive({ username: 'super_admin', password: 'Super123!@' });
     const config = ref(null);
     const token = ref(localStorage.getItem(TOKEN_KEY) || '');
     const user = ref(null);

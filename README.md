@@ -31,9 +31,11 @@ The UI is a static Vue 3 + Element Plus SPA served from the backend, so no separ
 
 ## Default demo accounts
 
-- `admin` / `Admin123!`
-- `ops_user` / `Ops123!@`
-- `normal_user` / `User123!@`
+- `super_admin` / `Super123!@` (超级管理员)
+- `config_admin` / `Config123!@` (配置管理员)
+- `ops_user` / `Ops123!@` (运维人员)
+- `business_user` / `Business123!@` (业务用户)
+- `auditor` / `Audit123!@` (审计员)
 
 ## Notes
 
