@@ -1,0 +1,58 @@
+flowchart TB
+    subgraph 用户登录与权限管理
+        UC1[用户登录]
+        UC2[LDAP认证]
+        UC3[权限校验]
+        UC4[角色管理]
+    end
+
+    subgraph 目标网站配置管理
+        UC5[新增网站配置]
+        UC6[修改网站配置]
+        UC7[删除网站配置]
+        UC8[XPath语法校验]
+    end
+
+    subgraph 企业信息抓取任务
+        UC9[提交单个企业]
+        UC10[批量上传企业名单]
+        UC11[选择目标网站]
+        UC12[生成抓取任务]
+        UC13[查看任务状态]
+        UC14[重试失败任务]
+    end
+
+    subgraph 反爬策略与代理轮换
+        UC15[代理池管理]
+        UC16[代理轮换]
+        UC17[User-Agent轮换]
+        UC18[随机延迟]
+        UC19[验证码识别]
+    end
+
+    subgraph 数据解析与结构化存储
+        UC20[HTML解析]
+        UC21[JSON解析]
+        UC22[字段提取]
+        UC23[数据存储]
+    end
+
+    subgraph 数据校验与去重
+        UC24[信用代码校验]
+        UC25[多源数据比对]
+        UC26[数据去重]
+        UC27[字段级合并]
+    end
+
+    subgraph 抓取日志与监控
+        UC28[实时日志]
+        UC29[任务监控]
+        UC30[代理健康监控]
+        UC31[告警通知]
+    end
+
+    subgraph 数据导出与报表
+        UC32[Excel导出]
+        UC33[PDF导出]
+        UC34[自定义报表]
+    end

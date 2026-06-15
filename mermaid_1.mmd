@@ -1,0 +1,72 @@
+flowchart LR
+    SuperAdmin((超级管理员))
+    ConfigAdmin((配置管理员))
+    OpsUser((运维人员))
+    BusinessUser((业务用户))
+    Auditor((审计员))
+
+    subgraph 用户登录与权限管理
+        UC1[用户登录]
+        UC2[权限管理]
+        UC3[角色分配]
+    end
+
+    subgraph 配置管理
+        UC4[网站配置]
+        UC5[代理池配置]
+    end
+
+    subgraph 任务管理
+        UC6[提交抓取任务]
+        UC7[查看任务状态]
+        UC8[重试任务]
+    end
+
+    subgraph 数据管理
+        UC9[查看企业信息]
+        UC10[导出数据]
+    end
+
+    subgraph 监控审计
+        UC11[查看日志]
+        UC12[监控仪表盘]
+        UC13[审计查询]
+    end
+
+    SuperAdmin --> UC1
+    SuperAdmin --> UC2
+    SuperAdmin --> UC3
+    SuperAdmin --> UC4
+    SuperAdmin --> UC5
+    SuperAdmin --> UC6
+    SuperAdmin --> UC7
+    SuperAdmin --> UC8
+    SuperAdmin --> UC9
+    SuperAdmin --> UC10
+    SuperAdmin --> UC11
+    SuperAdmin --> UC12
+    SuperAdmin --> UC13
+
+    ConfigAdmin --> UC1
+    ConfigAdmin --> UC4
+    ConfigAdmin --> UC5
+    ConfigAdmin --> UC7
+    ConfigAdmin --> UC11
+
+    OpsUser --> UC1
+    OpsUser --> UC6
+    OpsUser --> UC7
+    OpsUser --> UC8
+    OpsUser --> UC11
+    OpsUser --> UC12
+
+    BusinessUser --> UC1
+    BusinessUser --> UC6
+    BusinessUser --> UC7
+    BusinessUser --> UC9
+    BusinessUser --> UC10
+
+    Auditor --> UC1
+    Auditor --> UC9
+    Auditor --> UC11
+    Auditor --> UC13

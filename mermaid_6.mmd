@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph 前端应用
+        FE1[Vue 3应用]
+        FE2[Element Plus组件]
+        FE3[构建产物<br/>dist/]
+    end
+
+    subgraph 后端应用
+        BE1[FastAPI应用]
+        BE2[认证模块]
+        BE3[任务调度模块]
+        BE4[爬虫引擎模块]
+        BE5[数据解析模块]
+        BE6[监控模块]
+    end
+
+    subgraph 数据库
+        DB1[SQLite/MySQL]
+        DB2[Redis]
+    end
+
+    subgraph 第三方服务
+        EXT1[LDAP服务器]
+        EXT2[OCR服务]
+        EXT3[打码平台]
+    end
+
+    FE3 -.->|HTTP/REST| BE1
+    BE1 --> BE2
+    BE1 --> BE3
+    BE1 --> BE4
+    BE1 --> BE5
+    BE1 --> BE6
+    BE1 --> DB1
+    BE1 --> DB2
+    BE2 --> EXT1
+    BE4 --> EXT2
+    BE4 --> EXT3

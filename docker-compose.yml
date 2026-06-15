@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:///./crawler.db
+      SAMPLE_MODE: "1"
+      FRONTEND_ORIGIN: http://localhost:8000
+    volumes:
+      - .:/app

@@ -1,0 +1,39 @@
+flowchart TB
+    subgraph 客户端
+        C1[浏览器<br/>Chrome/Edge]
+        C2[移动设备<br/>响应式]
+    end
+
+    subgraph Web服务器
+        N1[Nginx<br/>反向代理]
+        N2[静态文件服务]
+    end
+
+    subgraph 应用服务器
+        A1[FastAPI应用<br/>uvicorn]
+        A2[爬虫工作节点<br/>多实例]
+    end
+
+    subgraph 数据存储
+        D1[MySQL数据库]
+        D2[Redis<br/>消息队列+缓存]
+        D3[文件存储<br/>exports/]
+    end
+
+    subgraph 外部服务
+        E1[LDAP服务器]
+        E2[OCR服务]
+        E3[目标网站<br/>企查查/天眼查]
+    end
+
+    C1 -->|HTTPS| N1
+    C2 -->|HTTPS| N1
+    N1 --> A1
+    N1 --> N2
+    A1 --> D1
+    A1 --> D2
+    A1 --> D3
+    A1 --> E1
+    A2 --> D2
+    A2 --> E2
+    A2 --> E3

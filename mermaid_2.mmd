@@ -1,0 +1,43 @@
+flowchart TB
+    subgraph 用户层
+        L1[Web前端<br/>Vue 3 + Element Plus]
+        L2[移动端<br/>响应式设计]
+    end
+
+    subgraph 应用层
+        L3[API网关<br/>FastAPI]
+        L4[身份认证<br/>JWT + LDAP]
+        L5[权限控制<br/>基于角色的访问控制]
+    end
+
+    subgraph 业务层
+        L6[任务调度模块]
+        L7[爬虫抓取模块]
+        L8[数据解析模块]
+        L9[数据校验模块]
+        L10[反爬策略模块]
+        L11[监控告警模块]
+    end
+
+    subgraph 数据层
+        L12[关系型数据库<br/>SQLite/MySQL]
+        L13[消息队列<br/>Redis]
+        L14[缓存<br/>Redis]
+        L15[文件存储<br/>本地/对象存储]
+    end
+
+    L1 --> L3
+    L2 --> L3
+    L3 --> L4
+    L3 --> L5
+    L4 --> L6
+    L5 --> L6
+    L6 --> L7
+    L7 --> L8
+    L8 --> L9
+    L9 --> L12
+    L7 --> L10
+    L10 --> L13
+    L6 --> L13
+    L11 --> L14
+    L12 --> L15

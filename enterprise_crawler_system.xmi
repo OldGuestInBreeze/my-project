@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?>
+<XMI xmi.version="2.0" xmlns:UML="org.omg.xmi.namespace.UML" xmlns:XMI="org.omg.xmi.namespace.XMI">
+  <XMI.header>
+    <XMI.documentation>
+      <XMI.exporter>Cascade AI</XMI.exporter>
+      <XMI.exporterVersion>1.0</XMI.exporterVersion>
+    </XMI.documentation>
+    <XMI.metamodel xmi.name="UML" xmi.version="1.4"/>
+  </XMI.header>
+  <XMI.content>
+    <UML:Model xmi.id="EAID_000000" name="企业风控平台数据采集子系统" visibility="public" isAbstract="false" isSpecification="false">
+      
+      <!-- 3.1.1 用户登录与权限管理 -->
+      <UML:Package xmi.id="EAID_PKG_311" name="3.1.1 用户登录与权限管理" visibility="public">
+        
+        <!-- Actors -->
+        <UML:Actor xmi.id="EAID_ACT_ADMIN" name="系统管理员" visibility="public"/>
+        <UML:Actor xmi.id="EAID_ACT_OPS" name="运维人员" visibility="public"/>
+        <UML:Actor xmi.id="EAID_ACT_USER" name="普通用户" visibility="public"/>
+        
+        <!-- Use Cases -->
+        <UML:UseCase xmi.id="EAID_UC_LOGIN" name="输入用户名密码" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_LDAP" name="LDAP认证" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_VALIDATE" name="系统校验用户信息" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_LOAD_ROLE" name="加载角色与权限" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_REDIRECT" name="跳转主页" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_LOG" name="记录登录日志" visibility="public"/>
+        
+        <!-- Associations -->
+        <UML:Association xmi.id="EAID_ASSOC_1" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_1_1" type="EAID_ACT_ADMIN" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_1_2" type="EAID_UC_LOGIN" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_2" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_2_1" type="EAID_ACT_OPS" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_2_2" type="EAID_UC_LOGIN" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_3" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_3_1" type="EAID_ACT_USER" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_3_2" type="EAID_UC_LOGIN" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_4" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_4_1" type="EAID_ACT_ADMIN" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_4_2" type="EAID_UC_LDAP" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_5" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_5_1" type="EAID_ACT_OPS" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_5_2" type="EAID_UC_LDAP" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        
+        <!-- Include relationships -->
+        <UML:Include xmi.id="EAID_INC_1" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_VALIDATE"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_LOGIN"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_2" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_VALIDATE"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_LDAP"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_3" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_LOAD_ROLE"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_VALIDATE"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_4" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_REDIRECT"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_LOAD_ROLE"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_5" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_LOG"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_VALIDATE"/>
+        </UML:Include>
+        
+        <!-- Activity Diagram elements -->
+        <UML:Activity xmi.id="EAID_ACT_LOGIN_FLOW" name="登录流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START" name="开始" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_OPEN_PAGE" name="打开登录页面" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_INPUT" name="输入用户名和密码" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_CLICK" name="点击登录" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_VALIDATE" name="校验用户信息" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOAD" name="加载角色及权限" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_REDIRECT" name="跳转至主页" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_SUCCESS" name="记录登录成功日志" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_RETRY" name="提示重新输入" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOCKED" name="提示联系管理员" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+      <!-- 3.1.2 目标网站配置管理 -->
+      <UML:Package xmi.id="EAID_PKG_312" name="3.1.2 目标网站配置管理" visibility="public">
+        
+        <UML:Actor xmi.id="EAID_ACT_ADMIN_2" name="系统管理员" visibility="public"/>
+        
+        <UML:UseCase xmi.id="EAID_UC_ADD_SITE" name="新增网站配置" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_EDIT_SITE" name="修改网站配置" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_DEL_SITE" name="删除网站配置" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_VALIDATE_XPATH" name="校验XPath语法" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_LOAD_RULE" name="动态加载新规则" visibility="public"/>
+        
+        <UML:Association xmi.id="EAID_ASSOC_6" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_6_1" type="EAID_ACT_ADMIN_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_6_2" type="EAID_UC_ADD_SITE" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_7" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_7_1" type="EAID_ACT_ADMIN_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_7_2" type="EAID_UC_EDIT_SITE" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_8" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_8_1" type="EAID_ACT_ADMIN_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_8_2" type="EAID_UC_DEL_SITE" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        
+        <UML:Include xmi.id="EAID_INC_6" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_VALIDATE_XPATH"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_ADD_SITE"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_7" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_VALIDATE_XPATH"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_EDIT_SITE"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_8" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_LOAD_RULE"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_VALIDATE_XPATH"/>
+        </UML:Include>
+        
+        <UML:Activity xmi.id="EAID_ACT_SITE_FLOW" name="网站配置流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_2" name="开始" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_ENTER_PAGE" name="管理员进入网站配置页面" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_CLICK_ADD" name="点击新增网站" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_FILL" name="填写网站配置信息" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_VALIDATE_RULE" name="校验规则合法性" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_EDIT_AGAIN" name="提示重新编辑" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SAVE" name="保存配置到数据库" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOAD_NEW" name="爬虫调度器动态加载新规则" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_CHANGE" name="记录配置变更日志" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_2" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+      <!-- 3.1.3 企业信息抓取任务 -->
+      <UML:Package xmi.id="EAID_PKG_313" name="3.1.3 企业信息抓取任务" visibility="public">
+        
+        <UML:Actor xmi.id="EAID_ACT_USER_2" name="普通用户" visibility="public"/>
+        <UML:Actor xmi.id="EAID_ACT_OPS_2" name="运维人员" visibility="public"/>
+        
+        <UML:UseCase xmi.id="EAID_UC_SUBMIT_SINGLE" name="提交单个企业名称" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_BATCH_UPLOAD" name="批量上传企业名单" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_SELECT_SITE" name="选择目标网站" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_GEN_TASK" name="生成抓取任务" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_MANAGE_QUEUE" name="管理任务队列" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_VIEW_RESULT" name="查看任务结果" visibility="public"/>
+        
+        <UML:Association xmi.id="EAID_ASSOC_9" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_9_1" type="EAID_ACT_USER_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_9_2" type="EAID_UC_SUBMIT_SINGLE" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_10" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_10_1" type="EAID_ACT_USER_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_10_2" type="EAID_UC_BATCH_UPLOAD" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_11" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_11_1" type="EAID_ACT_USER_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_11_2" type="EAID_UC_SELECT_SITE" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_12" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_12_1" type="EAID_ACT_USER_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_12_2" type="EAID_UC_VIEW_RESULT" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        <UML:Association xmi.id="EAID_ASSOC_13" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_13_1" type="EAID_ACT_OPS_2" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_13_2" type="EAID_UC_MANAGE_QUEUE" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        
+        <UML:Include xmi.id="EAID_INC_9" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_GEN_TASK"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_SUBMIT_SINGLE"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_10" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_GEN_TASK"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_BATCH_UPLOAD"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_11" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_GEN_TASK"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_SELECT_SITE"/>
+        </UML:Include>
+        
+        <!-- Sequence Diagram Lifelines -->
+        <UML:Classifier xmi.id="EAID_CLASS_USER" name="用户" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_FRONTEND" name="系统前端" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_API" name="API服务" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_REDIS" name="Redis任务队列" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_WORKER" name="爬虫工作节点" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_TARGET" name="目标网站" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_DB" name="数据库" visibility="public"/>
+        
+        <UML:Activity xmi.id="EAID_ACT_CRAWL_FLOW" name="抓取任务流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_3" name="开始" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_INPUT_NAME" name="用户输入企业名称或上传文件" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SELECT" name="选择目标网站" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_START" name="点击开始抓取" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_GEN_ID" name="系统生成任务ID" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_PUT_QUEUE" name="放入Redis任务队列" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_TAKE" name="爬虫工作节点领取任务" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SEND_REQ" name="构造请求发送至目标网站" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_REQ_SUCCESS" name="请求是否成功" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_PARSE" name="根据字段映射规则解析数据" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_RETRY" name="重试次数&lt;3" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_FAIL" name="标记任务为失败，通知用户" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_PARSE" name="解析是否成功" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SAVE_TEMP" name="结果存入临时数据表" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_PARTIAL_FAIL" name="标记为部分失败，记录错误" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_VALIDATE" name="触发数据校验，更新状态为已完成" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_3" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+      <!-- 3.1.4 反爬策略与代理轮换 -->
+      <UML:Package xmi.id="EAID_PKG_314" name="3.1.4 反爬策略与代理轮换" visibility="public">
+        
+        <UML:Activity xmi.id="EAID_ACT_ANTICRAWL_FLOW" name="反爬策略流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_4" name="发送HTTP请求前" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SELECT_PROXY" name="从代理池随机选取可用代理（优先低失败率）" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SELECT_UA" name="从User-Agent池随机选取一个值" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_DELAY" name="随机增加0.5~2秒延迟" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SEND_HTTP" name="发送请求" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_RESPONSE" name="响应状态" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_RETURN" name="返回响应内容" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_OCR" name="调用OCR模块识别" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_OCR" name="识别成功" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_MANUAL_CAPTCHA" name="转入人工打码队列/第三方平台" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_MARK_FAIL" name="标记该代理失效" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_FAIL_COUNT" name="连续失败&gt;=3次" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_PROXY_POOL" name="代理池是否还有可用代理" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_PAUSE_ALERT" name="暂停任务，发送告警给运维" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_4" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+      <!-- 3.1.5 数据解析与结构化存储 -->
+      <UML:Package xmi.id="EAID_PKG_315" name="3.1.5 数据解析与结构化存储" visibility="public">
+        
+        <UML:Activity xmi.id="EAID_ACT_PARSE_FLOW" name="数据解析与存储流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_5" name="获取原始响应内容" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_READ_RULE" name="读取网站配置中的解析规则" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_EXTRACT" name="提取字段值" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_FIELD_COMPLETE" name="字段是否完整" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_STANDARDIZE" name="字段标准化处理" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_WARN_NULL" name="记录警告，缺失字段置为NULL" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_ASSEMBLE" name="组装目标数据模型" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_STORE_DB" name="存入数据库" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SNAPSHOT" name="记录原始数据快照用于溯源" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_TRIGGER_VALIDATE" name="触发数据校验与去重" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_5" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+      <!-- 3.1.6 数据校验与去重 -->
+      <UML:Package xmi.id="EAID_PKG_316" name="3.1.6 数据校验与去重" visibility="public">
+        
+        <UML:Activity xmi.id="EAID_ACT_VALIDATE_FLOW" name="数据校验与去重流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_6" name="新数据存入临时表" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_READ_DATA" name="读取待校验数据" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_VALIDATE_CODE" name="验证统一社会信用代码" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_MULTI_SOURCE" name="是否有多源数据" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_COMPARE" name="比较关键字段是否一致" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_FIELD_MATCH" name="字段是否一致" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_MARK_CONFLICT" name="标记数据冲突" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_EXISTS" name="数据库中是否已存在该企业" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_MERGE" name="字段级合并" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_UPDATE" name="记录更新日志" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_CODE_EMPTY" name="信用代码是否为空" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_INSERT" name="以信用代码为唯一键插入新记录" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_FUZZY_MATCH" name="以企业名称+法人+地址模糊匹配去重" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_MATCH_FOUND" name="匹配到已有记录" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_TO_MAIN" name="数据进入主表" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_6" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+      <!-- 3.1.7 抓取日志与监控 -->
+      <UML:Package xmi.id="EAID_PKG_317" name="3.1.7 抓取日志与监控" visibility="public">
+        
+        <UML:Activity xmi.id="EAID_ACT_MONITOR_FLOW" name="抓取日志与监控流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_7" name="每次抓取动作" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_PRE" name="请求前写入INFO日志" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_POST" name="请求后写入日志" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_PARSE" name="解析后写入日志" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_STORE" name="日志存储" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_MONITOR_READ" name="监控模块每5秒读取统计数据" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_WS_PUSH" name="通过WebSocket推送至前端仪表盘" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_ALERT" name="失败率&gt;20%或连续10次请求失败" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_SEND_ALERT" name="触发告警" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_CONTINUE" name="继续监控" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_7" name="结束" visibility="public"/>
+        </UML:Activity>
+        
+        <!-- Sequence Diagram Lifelines -->
+        <UML:Classifier xmi.id="EAID_CLASS_WORKER_2" name="爬虫工作节点" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_REDIS_2" name="Redis" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_DB_2" name="数据库" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_MONITOR" name="监控模块" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_WS" name="WebSocket" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_DASHBOARD" name="前端仪表盘" visibility="public"/>
+        <UML:Classifier xmi.id="EAID_CLASS_OPS_USER" name="运维人员" visibility="public"/>
+      </UML:Package>
+      
+      <!-- 3.1.8 数据导出与报表 -->
+      <UML:Package xmi.id="EAID_PKG_318" name="3.1.8 数据导出与报表" visibility="public">
+        
+        <UML:Actor xmi.id="EAID_ACT_USER_3" name="普通用户" visibility="public"/>
+        
+        <UML:UseCase xmi.id="EAID_UC_INPUT_COND" name="输入查询条件" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_SEARCH" name="搜索企业数据" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_PAGE_VIEW" name="分页浏览结果" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_SELECT_RECORDS" name="勾选企业记录" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_EXPORT_EXCEL" name="导出Excel报告" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_EXPORT_PDF" name="导出PDF报告" visibility="public"/>
+        
+        <UML:Association xmi.id="EAID_ASSOC_14" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_14_1" type="EAID_ACT_USER_3" visibility="public" aggregation="none"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_14_2" type="EAID_UC_INPUT_COND" visibility="public" aggregation="none"/>
+          </UML:Association.connection>
+        </UML:Association>
+        
+        <UML:Include xmi.id="EAID_INC_12" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_SEARCH"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_INPUT_COND"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_13" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_PAGE_VIEW"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_SEARCH"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_14" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_SELECT_RECORDS"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_PAGE_VIEW"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_15" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_EXPORT_EXCEL"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_SELECT_RECORDS"/>
+        </UML:Include>
+        <UML:Include xmi.id="EAID_INC_16" visibility="public">
+          <UML:Include.addition xmi.idref="EAID_UC_EXPORT_PDF"/>
+          <UML:Include.includingCase xmi.idref="EAID_UC_SELECT_RECORDS"/>
+        </UML:Include>
+        
+        <UML:Activity xmi.id="EAID_ACT_EXPORT_FLOW" name="数据导出流程" visibility="public">
+          <UML:Node xmi.id="EAID_NODE_START_8" name="开始" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_ENTER_QUERY" name="用户进入数据查询页面" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_INPUT_QUERY" name="输入查询条件" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_CLICK_SEARCH" name="点击搜索" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_HAS_DATA" name="是否有匹配数据" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_NO_DATA" name="提示未找到相关企业" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_PAGE_RESULT" name="分页展示检索结果" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_USER_SELECT" name="用户勾选需导出的企业" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_CLICK_EXPORT" name="点击导出报告" visibility="public"/>
+          <UML:DecisionNode xmi.id="EAID_DEC_FORMAT" name="选择导出格式" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_GEN_EXCEL" name="后台生成Excel文件" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_GEN_PDF" name="调用报表模板生成PDF" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_DOWNLOAD" name="提供下载链接" visibility="public"/>
+          <UML:Action xmi.id="EAID_ACTION_LOG_EXPORT" name="记录导出操作日志" visibility="public"/>
+          <UML:Node xmi.id="EAID_NODE_END_8" name="结束" visibility="public"/>
+        </UML:Activity>
+      </UML:Package>
+      
+    </UML:Model>
+  </XMI.content>
+</XMI>

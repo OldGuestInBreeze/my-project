@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>企业风控平台概要设计图</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<style>body{font-family:Microsoft YaHei,Arial,sans-serif;background:#fff;padding:20px;} .diagram{margin:40px 0;padding:20px;border:1px solid #ddd;border-radius:6px;background:#f9f9f9;} .title{font-weight:bold;text-align:center;margin-bottom:20px;font-size:18px;}</style>
+</head>
+<body>
+<h1 style="text-align:center;">概要设计图</h1>
+<div class="diagram"><div class="title">图2-1 软件系统上下文关系图</div><div class="mermaid">
+flowchart LR
+    OCS[OCS（在线计费系统）]
+    subgraph Web
+        WS[WebService]
+    end
+    AR[AR（交费系统）]
+    DC[DC（催缴系统）]
+    Billing[Billing（出账系统）]
+    DB[Oracle 数据库]
+
+    OCS --> WS
+    WS ---|XML 格式| AR
+    WS -->|http 协议| AR
+    AR --> DC
+    AR --> Billing
+    Billing --> DB
+    AR --> DB
+</div></div>
+<div class="diagram"><div class="title">图3-1 系统结构图</div><div class="mermaid">
+flowchart TB
+    subgraph 视图层
+        V1[Web前端（Vue3 + Element Plus）]
+        V2[移动端（响应式）]
+    end
+    subgraph 控制层
+        C1[API网关（FastAPI路由）]
+        C2[认证中间件（JWT校验）]
+        C3[权限中间件（RBAC校验）]
+    end
+    subgraph 业务层
+        B1[用户管理模块]
+        B2[配置管理模块]
+        B3[任务调度模块]
+        B4[爬虫引擎模块]
+        B5[数据解析模块]
+        B6[数据校验模块]
+        B7[监控告警模块]
+        B8[数据导出模块]
+    end
+    subgraph 数据层
+        D1[MySQL数据库]
+        D2[Redis（队列/缓存）]
+        D3[文件存储（exports/）]
+    end
+    V1 --> C1
+    V2 --> C1
+    C1 --> C2
+    C2 --> C3
+    C3 --> B1
+    C3 --> B2
+    C3 --> B3
+    C3 --> B7
+    C3 --> B8
+    B3 --> B4
+    B4 --> B5
+    B5 --> B6
+    B6 --> D1
+    B3 --> D2
+    B4 --> D2
+    B7 --> D1
+    B8 --> D3
+</div></div>
+<div class="diagram"><div class="title">图3-2 内部业务流程说明图</div><div class="mermaid">
+flowchart LR
+    User[用户提交抓取请求]
+    API[API网关]
+    Auth[权限校验]
+    Task[任务入队]
+    Crawler[爬虫执行]
+    Parse[解析与校验]
+    Store[结果存库]
+    Log[写入日志]
+
+    User --> API --> Auth --> Task --> Crawler --> Parse --> Store --> Log
+</div></div>
+<div class="diagram"><div class="title">图4-1 登录与权限管理类图</div><div class="mermaid">
+classDiagram
+    class LoginController {
+        +login(credentials)
+        +logout()
+    }
+    class AuthService {
+        +authenticate(username,password)
+        +authenticate_with_ldap(username,password)
+        +create_token(user)
+        +refresh_token(token)
+        +require_roles(*roles)
+    }
+    class SessionManager {
+        +store_token(token)
+        +validate_token(token)
+        +terminate_session(token)
+    }
+    class UserAccount {
+        +int id
+        +str username
+        +str password_hash
+        +UserRole role
+        +bool is_active
+    }
+    class UserRole {
+        <<enumeration>>
+        super_admin
+        config_admin
+        ops_user
+        business_user
+        auditor
+    }
+    class PermissionPolicy {
+        +roles
+        +permissions
+        +check(role,permission)
+    }
+    LoginController --> AuthService
+    AuthService --> SessionManager
+    AuthService --> UserAccount
+    UserAccount --> UserRole
+    PermissionPolicy --> UserRole
+    AuthService --> PermissionPolicy
+</div></div>
+<div class="diagram"><div class="title">图4-2 用户登录时序图</div><div class="mermaid">
+sequenceDiagram
+    participant U as 用户
+    participant F as 前端
+    participant API as API网关
+    participant Auth as 认证服务
+    participant DB as 数据库
+    participant LDAP as LDAP服务器
+
+    U->>F: 输入用户名密码
+    F->>API: POST /api/login
+    API->>Auth: login_user(username, password)
+    Auth->>LDAP: 尝试LDAP认证
+    alt LDAP认证成功
+        LDAP-->>Auth: 返回用户信息
+    else LDAP不可用或失败
+        Auth->>DB: 查询本地用户
+        DB-->>Auth: 返回用户数据
+        Auth->>Auth: 验证密码哈希
+    end
+    Auth->>Auth: 生成JWT令牌
+    Auth-->>API: 返回令牌和用户信息
+    API-->>F: 返回登录结果
+    F->>F: 存储令牌，根据角色显示菜单
+    F-->>U: 跳转主页
+</div></div>
+<div class="diagram"><div class="title">图4-3 权限校验时序图</div><div class="mermaid">
+sequenceDiagram
+    participant F as 前端
+    participant API as API网关
+    participant Auth as 认证服务
+    participant Handler as 业务处理
+
+    F->>API: 请求（携带JWT）
+    API->>Auth: get_current_user(token)
+    Auth->>Auth: 解析JWT令牌
+    Auth-->>API: 返回AuthenticatedUser
+    API->>Auth: require_roles(required_roles)
+    alt 角色匹配或为super_admin
+        Auth-->>API: 通过
+        API->>Handler: 执行业务逻辑
+        Handler-->>API: 返回结果
+    else 角色不匹配
+        Auth-->>API: 403 权限不足
+    end
+    API-->>F: 返回响应
+</div></div>
+<div class="diagram"><div class="title">图4-4 目标网站配置管理类图</div><div class="mermaid">
+classDiagram
+    class SiteConfig {
+        +int id
+        +str name
+        +str base_url
+        +str search_url_pattern
+        +JSON headers
+        +str method
+        +JSON xpath_rules
+        +int request_interval_ms
+        +bool is_active
+        +datetime created_at
+    }
+    class SiteConfigSchema {
+        +str name
+        +str base_url
+        +str search_url_pattern
+        +dict headers
+        +str method
+        +dict xpath_rules
+        +int request_interval_ms
+    }
+    class SiteConfigService {
+        +create_site(config)
+        +update_site(id, config)
+        +delete_site(id)
+        +get_site(id)
+        +list_sites()
+        +validate_xpath(xpath)
+    }
+    SiteConfigService --> SiteConfig
+    SiteConfigService --> SiteConfigSchema
+</div></div>
+<div class="diagram"><div class="title">图4-5 新增网站配置时序图</div><div class="mermaid">
+sequenceDiagram
+    participant CA as 配置管理员
+    participant F as 前端
+    participant API as API网关
+    participant Svc as 配置服务
+    participant DB as 数据库
+
+    CA->>F: 填写网站配置表单
+    F->>F: 前端校验必填字段
+    F->>API: POST /api/sites
+    API->>API: 权限校验（config_admin/super_admin）
+    API->>Svc: create_site(config)
+    Svc->>Svc: validate_xpath(xpath_rules)
+    alt XPath语法正确
+        Svc->>DB: 插入SiteConfig记录
+        DB-->>Svc: 插入成功
+        Svc-->>API: 返回配置对象
+        API-->>F: 返回成功
+        F-->>CA: 显示成功提示
+    else XPath语法错误
+        Svc-->>API: 返回错误信息
+        API-->>F: 返回400错误
+        F-->>CA: 显示XPath错误
+    end
+</div></div>
+<div class="diagram"><div class="title">图4-6 企业信息抓取任务类图</div><div class="mermaid">
+classDiagram
+    class CrawlTask {
+        +int id
+        +str task_uid
+        +str company_name
+        +int site_id
+        +str status
+        +int retry_count
+        +str error_message
+        +datetime created_at
+        +datetime updated_at
+    }
+    class TaskService {
+        +create_task(company_name, site_id)
+        +batch_create_tasks(names, site_ids)
+        +get_task(task_uid)
+        +list_tasks(status, page)
+        +retry_task(task_uid)
+        +update_status(task_uid, status)
+    }
+    class TaskScheduler {
+        +enqueue_task(task)
+        +dequeue_task()
+        +process_queue()
+    }
+    CrawlTask --> TaskService
+    TaskService --> TaskScheduler
+</div></div>
+<div class="diagram"><div class="title">图4-7 提交抓取任务时序图</div><div class="mermaid">
+sequenceDiagram
+    participant BU as 业务用户
+    participant F as 前端
+    participant API as API网关
+    participant TS as 任务服务
+    participant R as Redis队列
+    participant DB as 数据库
+
+    BU->>F: 输入企业名称，选择网站
+    F->>API: POST /api/tasks
+    API->>API: 权限校验
+    API->>TS: create_task(company_name, site_id)
+    TS->>DB: 创建CrawlTask记录
+    DB-->>TS: 返回任务对象
+    TS->>R: enqueue_task(task)
+    R-->>TS: 入队成功
+    TS-->>API: 返回任务UID
+    API-->>F: 返回任务信息
+    F-->>BU: 显示任务已提交
+</div></div>
+<div class="diagram"><div class="title">图4-8 爬虫节点执行抓取时序图</div><div class="mermaid">
+sequenceDiagram
+    participant R as Redis队列
+    participant Agent as 爬虫节点
+    participant Proxy as 代理池
+    participant Target as 目标网站
+    participant Parser as 解析模块
+    participant Validator as 校验模块
+    participant DB as 数据库
+
+    R->>Agent: dequeue_task()
+    Agent->>DB: 更新任务状态为running
+    Agent->>Proxy: 获取可用代理IP
+    Proxy-->>Agent: 返回代理
+    Agent->>Target: 发送HTTP请求
+    Target-->>Agent: 返回HTML/JSON响应
+    Agent->>Parser: 传递响应数据
+    Parser-->>Agent: 返回解析结果
+    Agent->>Validator: 校验和去重
+    Validator-->>Agent: 返回校验结果
+    Agent->>DB: 存储CompanyRecord
+    DB-->>Agent: 存储成功
+    Agent->>DB: 更新任务状态为success
+</div></div>
+<div class="diagram"><div class="title">图4-9 反爬策略与代理轮换类图</div><div class="mermaid">
+classDiagram
+    class ProxyPoolItem {
+        +int id
+        +str host
+        +int port
+        +str protocol
+        +str username
+        +str password
+        +int success_count
+        +int fail_count
+        +bool is_active
+        +datetime last_checked
+    }
+    class ProxyService {
+        +add_proxy(proxy)
+        +remove_proxy(id)
+        +get_random_proxy()
+        +check_proxy_health(proxy)
+        +rotate_proxy()
+        +mark_success(proxy)
+        +mark_failure(proxy)
+    }
+    class AntiCrawlService {
+        +rotate_user_agent()
+        +random_delay(min_ms, max_ms)
+        +handle_captcha(image)
+        +persist_cookies(site)
+        +detect_ip_ban(response)
+    }
+    ProxyService --> ProxyPoolItem
+    AntiCrawlService --> ProxyService
+</div></div>
+<div class="diagram"><div class="title">图4-10 反爬策略执行时序图</div><div class="mermaid">
+sequenceDiagram
+    participant Agent as 爬虫节点
+    participant AC as 反爬服务
+    participant Proxy as 代理服务
+    participant OCR as OCR服务
+    participant Target as 目标网站
+
+    Agent->>AC: rotate_user_agent()
+    AC-->>Agent: 返回随机UA
+    Agent->>AC: random_delay(1000, 3000)
+    AC-->>Agent: 等待完成
+    Agent->>Proxy: get_random_proxy()
+    Proxy-->>Agent: 返回代理IP
+    Agent->>Target: 发送请求
+    Target-->>Agent: 返回响应
+    alt 检测到验证码
+        Agent->>AC: handle_captcha(image)
+        AC->>OCR: 识别验证码
+        OCR-->>AC: 返回识别结果
+        AC-->>Agent: 返回验证码文本
+        Agent->>Target: 重新提交（带验证码）
+    else 检测到IP封禁
+        Agent->>Proxy: mark_failure(proxy)
+        Agent->>Proxy: rotate_proxy()
+        Proxy-->>Agent: 返回新代理
+        Agent->>Target: 使用新代理重试
+    else 正常响应
+        Agent->>Proxy: mark_success(proxy)
+        Agent->>AC: persist_cookies(site)
+    end
+</div></div>
+<div class="diagram"><div class="title">图4-11 数据解析与结构化存储类图</div><div class="mermaid">
+classDiagram
+    class CompanyRecord {
+        +int id
+        +str task_uid
+        +str company_name
+        +str credit_code
+        +str legal_person
+        +str registered_capital
+        +str established_date
+        +str status
+        +str address
+        +str business_scope
+        +int site_id
+        +JSON raw_data
+        +datetime created_at
+    }
+    class ParserService {
+        +parse_html(html, xpath_rules)
+        +parse_json(json_data, jsonpath_rules)
+        +extract_fields(data, field_mapping)
+        +normalize_value(value, field_type)
+    }
+    ParserService --> CompanyRecord
+</div></div>
+<div class="diagram"><div class="title">图4-12 数据解析时序图</div><div class="mermaid">
+sequenceDiagram
+    participant Agent as 爬虫节点
+    participant Parser as 解析服务
+    participant DB as 数据库
+
+    Agent->>Parser: parse_html(html, xpath_rules)
+    Parser->>Parser: 解析HTML DOM树
+    Parser->>Parser: extract_fields(data, field_mapping)
+    loop 每个字段
+        Parser->>Parser: normalize_value(value, field_type)
+    end
+    Parser-->>Agent: 返回CompanyRecord对象
+    Agent->>DB: 存储CompanyRecord
+    DB-->>Agent: 存储成功
+</div></div>
+<div class="diagram"><div class="title">图4-13 数据校验与去重类图</div><div class="mermaid">
+classDiagram
+    class ValidatorService {
+        +validate_credit_code(code)
+        +validate_required_fields(record)
+        +deduplicate_exact(record)
+        +deduplicate_fuzzy(record, threshold)
+        +compare_multi_source(records)
+        +merge_fields(record1, record2)
+    }
+    class AuditEvent {
+        +int id
+        +str event_type
+        +str description
+        +int user_id
+        +datetime created_at
+    }
+    ValidatorService --> CompanyRecord
+    ValidatorService --> AuditEvent
+</div></div>
+<div class="diagram"><div class="title">图4-14 数据校验与去重时序图</div><div class="mermaid">
+sequenceDiagram
+    participant Parser as 解析模块
+    participant Validator as 校验服务
+    participant DB as 数据库
+
+    Parser->>Validator: validate_credit_code(code)
+    alt 信用代码格式正确
+        Validator-->>Parser: 通过
+        Parser->>Validator: deduplicate_exact(record)
+        Validator->>DB: 查询是否存在相同记录
+        DB-->>Validator: 返回查询结果
+        alt 记录已存在
+            Validator->>Validator: merge_fields(existing, new)
+            Validator->>DB: 更新已有记录
+            Validator-->>Parser: 返回合并结果
+        else 新记录
+            Validator-->>Parser: 返回新记录
+        end
+    else 信用代码格式错误
+        Validator-->>Parser: 返回校验失败
+    end
+</div></div>
+<div class="diagram"><div class="title">图4-15 抓取日志与监控类图</div><div class="mermaid">
+classDiagram
+    class CrawlLog {
+        +int id
+        +str task_uid
+        +str level
+        +str message
+        +JSON details
+        +datetime created_at
+    }
+    class MonitorService {
+        +log_event(task_uid, level, message, details)
+        +get_task_stats()
+        +get_proxy_stats()
+        +check_alerts()
+        +send_alert(alert_type, message)
+    }
+    MonitorService --> CrawlLog
+</div></div>
+<div class="diagram"><div class="title">图4-16 监控告警时序图</div><div class="mermaid">
+sequenceDiagram
+    participant Agent as 爬虫节点
+    participant Monitor as 监控服务
+    participant DB as 数据库
+    participant Ops as 运维人员
+
+    Agent->>Monitor: log_event(task_uid, INFO, "开始抓取")
+    Monitor->>DB: 写入CrawlLog
+    Agent->>Monitor: log_event(task_uid, ERROR, "抓取失败", details)
+    Monitor->>DB: 写入CrawlLog
+    Monitor->>Monitor: check_alerts()
+    alt 失败率超过阈值
+        Monitor->>Monitor: send_alert("task_failure", message)
+        Monitor-->>Ops: 发送告警通知
+    end
+</div></div>
+<div class="diagram"><div class="title">图4-17 数据导出与报表类图</div><div class="mermaid">
+classDiagram
+    class ExportJob {
+        +int id
+        +str job_uid
+        +str format
+        +str status
+        +str file_path
+        +JSON field_selection
+        +datetime created_at
+    }
+    class ExportService {
+        +create_export_job(format, fields, filters)
+        +generate_excel(records, fields)
+        +generate_pdf(records, fields)
+        +get_export_status(job_uid)
+        +download_file(job_uid)
+    }
+    ExportService --> ExportJob
+    ExportService --> CompanyRecord
+</div></div>
+<div class="diagram"><div class="title">图4-18 数据导出时序图</div><div class="mermaid">
+sequenceDiagram
+    participant BU as 业务用户
+    participant F as 前端
+    participant API as API网关
+    participant Export as 导出服务
+    participant DB as 数据库
+    participant FS as 文件存储
+
+    BU->>F: 选择导出字段和格式
+    F->>API: POST /api/exports
+    API->>Export: create_export_job(excel, fields, filters)
+    Export->>DB: 查询CompanyRecord
+    DB-->>Export: 返回记录列表
+    Export->>Export: generate_excel(records, fields)
+    Export->>FS: 保存Excel文件
+    FS-->>Export: 返回文件路径
+    Export->>DB: 更新ExportJob状态
+    Export-->>API: 返回job_uid
+    API-->>F: 返回导出任务信息
+    F->>API: GET /api/exports/{job_uid}/download
+    API->>Export: download_file(job_uid)
+    Export-->>API: 返回文件流
+    API-->>F: 下载文件
+    F-->>BU: 保存文件
+</div></div>
+<div class="diagram"><div class="title">图5-1 数据库视图</div><div class="mermaid">
+erDiagram
+    UserAccount ||--o{ CrawlTask : "创建"
+    UserAccount ||--o{ AuditEvent : "触发"
+    SiteConfig ||--o{ CrawlTask : "目标网站"
+    CrawlTask ||--o{ CompanyRecord : "产生"
+    CrawlTask ||--o{ CrawlLog : "记录"
+    ProxyPoolItem ||--o{ CrawlLog : "使用"
+    UserAccount ||--o{ ExportJob : "发起"
+
+    UserAccount {
+        int id PK
+        string username UK
+        string full_name
+        string password_hash
+        enum role
+        bool is_active
+        datetime created_at
+    }
+
+    SiteConfig {
+        int id PK
+        string name
+        string base_url
+        string search_url_pattern
+        json headers
+        string method
+        json xpath_rules
+        int request_interval_ms
+        bool is_active
+        datetime created_at
+    }
+
+    CrawlTask {
+        int id PK
+        string task_uid UK
+        string company_name
+        int site_id FK
+        string status
+        int retry_count
+        string error_message
+        datetime created_at
+        datetime updated_at
+    }
+
+    CompanyRecord {
+        int id PK
+        string task_uid FK
+        string company_name
+        string credit_code
+        string legal_person
+        string registered_capital
+        string established_date
+        string status
+        string address
+        string business_scope
+        int site_id FK
+        json raw_data
+        datetime created_at
+    }
+
+    ProxyPoolItem {
+        int id PK
+        string host
+        int port
+        string protocol
+        string username
+        string password
+        int success_count
+        int fail_count
+        bool is_active
+        datetime last_checked
+    }
+
+    CrawlLog {
+        int id PK
+        string task_uid FK
+        string level
+        string message
+        json details
+        datetime created_at
+    }
+
+    ExportJob {
+        int id PK
+        string job_uid UK
+        string format
+        string status
+        string file_path
+        json field_selection
+        datetime created_at
+    }
+
+    AuditEvent {
+        int id PK
+        string event_type
+        string description
+        int user_id FK
+        datetime created_at
+    }
+</div></div>
+<script>mermaid.initialize({startOnLoad:true,theme:'default'});</script>
+</body>
+</html>

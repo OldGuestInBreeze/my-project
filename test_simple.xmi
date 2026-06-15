@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<XMI xmi.version="2.0" xmlns:UML="org.omg.xmi.namespace.UML" xmlns:XMI="org.omg.xmi.namespace.XMI">
+  <XMI.header>
+    <XMI.documentation>
+      <XMI.exporter>Cascade AI</XMI.exporter>
+      <XMI.exporterVersion>1.0</XMI.exporterVersion>
+    </XMI.documentation>
+    <XMI.metamodel xmi.name="UML" xmi.version="1.4"/>
+  </XMI.header>
+  <XMI.content>
+    <UML:Model xmi.id="EAID_000000" name="TestModel" visibility="public">
+      <UML:Package xmi.id="EAID_PKG_001" name="TestPackage" visibility="public">
+        <UML:Actor xmi.id="EAID_ACT_001" name="TestActor" visibility="public"/>
+        <UML:UseCase xmi.id="EAID_UC_001" name="TestUseCase" visibility="public"/>
+        <UML:Association xmi.id="EAID_ASSOC_001" visibility="public">
+          <UML:Association.connection>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_1" type="EAID_ACT_001" visibility="public"/>
+            <UML:AssociationEnd xmi.id="EAID_ASSOC_END_2" type="EAID_UC_001" visibility="public"/>
+          </UML:Association.connection>
+        </UML:Association>
+      </UML:Package>
+    </UML:Model>
+  </XMI.content>
+</XMI>

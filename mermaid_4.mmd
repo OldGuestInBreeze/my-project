@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as 用户
+    participant F as 前端
+    participant A as API网关
+    participant Auth as 认证服务
+    participant DB as 数据库
+    participant LDAP as LDAP服务器
+
+    U->>F: 输入用户名密码
+    F->>A: POST /api/login
+    A->>Auth: 验证用户凭据
+    Auth->>DB: 查询用户信息
+    DB-->>Auth: 返回用户数据
+    Auth->>LDAP: LDAP认证(可选)
+    LDAP-->>Auth: 认证结果
+    Auth->>Auth: 生成JWT令牌
+    Auth-->>A: 返回令牌
+    A-->>F: 返回登录结果
+    F-->>U: 跳转主页

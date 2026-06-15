@@ -1,0 +1,480 @@
+
+
+
+
+
+
+卓越电信后付费管理系统
+概要设计说明书
+
+
+
+
+
+
+
+
+
+
+
+
+
+2011.7文档修订记录
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1 简介
+1.1编写目的
+本文档主要描述《电信运营商后付费帐户管理系统》的系统结构，业务功能，实现原理及相关的接口规范定义，可用于指导该系统的开发与设计。本文的读者为参与本文定义产品开发与实现的开发、测试、资料及用户各相关人员。
+1.2适用范围
+1.2.1软件名称
+卓越电信后付费管理系统
+1.2.2软件功能
+AR缴费系统的主要功能有：
+1）钱箱功能
+2）缴费功能
+3）押金功能
+4）费用回退功能
+5）退款功能
+6）调账功能
+7）综合查询功能
+8）钱箱权限管理功能
+AR缴费系统可以方便操作员完成用户的缴费、押金、退款、调帐等业务，当操作出现故障时，可以费用回退，最小减少误操作带来的损失；主管授权给操作员，从而钱箱的安全打开、关闭及调帐可以实现；最后，操作员通过综合查询功能很容易办理某个需要缴费的用户的申请；超级管理员Sysadmin可以通过本系统完成对职员的授权。本系统还能够及时将超期未缴费的用户投递给催缴系统。
+对于计费等功能并非本系统处理范畴。
+1.2.3软件应用
+    本软件主要用于电信行业后付费管理。
+1.3定义及关键词
+表1-1中英文关键词对照表
+2 第0层设计描述
+2.1软件系统上下文定义
+
+
+
+
+
+
+
+
+
+
+
+
+
+图2-1 软件系统上下文关系图
+2.2设计思路(可选)
+2.2.1设计可选方案
+	◆业务处理
+系统各业务处理，按照己有版本结构建包，实现业务逻辑处理功能。
+◆WEB请求处理
+各子系统采用原版本己有的框架结构。AR缴费系统，采用SSI框架，通过Struts控制器实现业务逻辑调度。页面以.do的形式提交请求，一个.do对应一个Action。
+◆ 数据库
+    对业务层数据库只使用标准SQL，AR 缴费系统采用iBatis实现。
+◆ 刷新处理
+    AR缴费子系统对表的更新时，如果该信息有相应的缓存，都要刷新缓存。
+2.2.2设计约束
+◆遵循标准
+表2-2 遵循标准表
+◆硬件限制
+要求支持系统Linux，数据库Oracle，Web服务器JBOSS 6.0。
+◆技术限制
+此系统关键的用户及账户信息从员OCS系统中提取OCS提供了一系列接口供本系统调用，要求此系统支持OCS提供的Http协议的web service接口，以XML格式发送接收数据，需要与第三方系统OCS协调接口，无法实现，不需多关注。
+2.3其他
+    无
+3第一层设计描述
+3.1系统结构
+
+图 3-1 系统结构图
+
+3.1.1系统结构描述
+系统采用BS结构，用SSI框架实现MVC思想：视图层->控制层->业务层；整个系统又可以分为四层：视图层->控制层->业务层->数据层，如上图（系统结构图）。
+视图层：将数据信息通过浏览器，展现给用户，是用户与系统交互的介质。
+控制层：通过SSI框架，视图层请求根据配置文件找到对应的业务逻辑并返回视图展示。
+业务层：业务逻辑处理。
+数据层：数据库、磁盘等用来持久化数据信息。
+3.1.2业务流程说明
+
+图3-2 AR缴费系统内部业务流程说明书
+
+3.2分解描述
+
+3.2.1系统以com.yctc.ar开始，包结构说明如下表
+表3-1 系统包结构表
+3.2.2系统功能简介      
+◆钱箱功能
+◢主管对钱箱管理，主要包括授权打开钱箱、关闭钱箱、调账。
+• 每当操作员打开AR缴费系统主界面需要打开钱箱时，主管授权，并初始化钱箱，往钱箱中加入初始金额。
+• 当操作员发现零钱不够时，需要往钱箱中调增零钱，此时需要与主管联系，主管授权往钱箱中加零钱；当钱箱中的钱过多时，操作员需要上缴一部分，此时应与主管联系，主管授权从钱箱中取走一部分金额。
+• 当操作员结束工作或者中途请假等，需要与主管取得联系，主管授权关闭钱箱，结束该营业员的操作。
+◆缴费功能
+处理用户的缴费申请。
+◆押金功能
+处理用户的押金申请。
+◆退款功能
+处理用户的退款请求，相当与对用户缴费、缴押金的反操作。
+◆费用回退
+用户之前有预存款或者押金，请求将 这部分钱退回。
+◆调账功能
+	调整用户的余额，增加或者减少。不会影响钱箱中的余额。
+◆综合查询
+营业厅操作员可以分别按照交易类型、用户号码查询单笔的交易记录。
+◆权限管理
+	sysadmin按照需要对职员进行授权，同时有创建城市，创建角色，创建地级市，增加部门等操作。
+3.3数据设计
+3.3.1 Cashbox实体类描述
+◆ 标识：
+Cashbox
+◆ 类型：
+com.yctc.ar.data.bean.Cashbox
+◆ 目的：
+钱箱信息的数据类。主要为操作员和主管获取钱箱信息提供数据封装。
+3.3.2 Staff 实体类描述
+◆ 标识：
+Staff 
+◆ 类型：
+com.yctc.ar.data.bean.Staff 
+◆ 目的：
+职员信息的数据库。主要为权限管理，钱箱管理中的职员信息提供数据封装。
+3.3.3 User 实体类描述
+◆ 标识：
+User
+◆ 类型：
+com.yctc.ar.data.bean.User
+◆ 目的：
+       用户信息类。主要为操作员替用户办理缴费业务，押金业务，退款业务等提供用户信息的数据封装。
+3.3.4 PayLog实体类描述
+◆ 标识：
+PayLog
+◆ 类型：
+com.yctc.ar.data.bean.PayLog
+◆ 目的：
+缴费记录类。主要为操作员替用户办理费用回退获取用户缴费记录，提供记录数据封装。
+3.4 依赖性描述
+无
+3.5 接口描述
+无
+4第二层设计描述
+4.1钱箱功能
+提供打开钱箱，关闭钱箱，钱箱调帐等功能给操作员，但需要管理员授权。
+
+4.1.1模块设计描述
+
+图：4-1 钱箱功能类图
+◆ Cashbox
+◢ 标识
+  com.yctc.ar.data.bean.Cashbox
+◢ 简介
+  操作员对钱箱操作，主管授权打开、关闭、调帐钱箱任务管理类，用于页面封装任务访问规则信息。
+◢ 类定义	
+表4-1 Cashbox类
+◆ CashboxForm
+◢ 标识
+  com.yctc.ar.data.bean.CashboxForm
+◢ 简介
+  继承BaseForm，用于封装页面数据。
+◢ 类定义	
+表4-2 CashboxForm 类
+◆ CashboxOpenAction
+◢ 标识
+     com.yctc.ar.web.cashbox.action.CashboxOpenAction
+◢ 简介
+     该类继承了ARBaseAction，重写了exec()这个方法，主要作用：处理打开钱箱的请求，跳转到打开钱箱页面。
+◢ 类定义
+表 4-3 CashboxOpenAction 类
+◆ CashboxCloseAction
+◢ 标识
+       com.yctc.ar.web.cashbox.action.CashboxCloseAction
+◢ 简介
+       该类继承了ARBaseAction，重写了exec()这个方法，主要作用：处理关闭钱箱的请求，跳转到关闭钱箱请求。
+◢ 类定义	
+表 4-4 CashboxCloseAction类
+◆ CashboxAjustAction
+◢ 标识
+     com.yctc.ar.web.cashbox.action.CashboxAjustAction
+◢ 简介
+     该类继承了ARBaseAction，重写了exec()这个方法，主要作用：处理调帐 页面的申请，跳转到调帐页面
+◢ 类定义	
+表 4-5 CashboxAjustAction
+◆ CashboxService
+ ◢ 标识
+     com.yctc.ar.service.cashbox.CashboxService
+ ◢ 简介
+     根据传入的实体bean的请求提供相应的数据库处理服务。
+ ◢ 类定义
+表 4-6 CashboxService类
+◆ CashboxDAO
+ ◢ 标识
+       com.yctc.ar.data.dao.CashboxDAO
+ ◢ 简介
+       针对数据库的操作类。
+ ◢ 类定义	
+表 4-7 CashboxDAO 类
+4.1.2功能实现说明
+◆ 操作员申请打开钱箱，主管授权
+
+图 4-2 打开钱箱时序图
+◆ 操作员申请关闭钱箱，主管授权
+
+图 4-3 关闭钱箱时序图
+◆ 操作员申请钱箱调账，主管授权
+
+图 4-4 钱箱调账时序图
+4.2 缴费功能
+    为操作员处理用户缴费，缴纳押金等业务请求的处理。
+4.2.1 模块设计描述
+
+图 4-5 缴费业务类图
+◆ UserForm
+◢ 标识
+        com.yctc.ar.data.bean.UserForm
+◢ 简介
+   用户缴费信息类，主要用于封装用户数据页面的显示获取。
+◢ 类定义
+表 4-8 UserForm 类
+◆ User
+  1)标志
+     com.yctc.ar.data.bean.User
+  2)简介
+用户信息实体类，用户封装用户的信息。
+3）类定义
+表 4-9 user类
+3 PaymentAction
+ 1)标志
+com.yctc.ar.web.pay.action.PaymentAction
+ 2)简介
+    继承自ARBaseAction类，用于处理缴费业务的申请，跳转到缴费页面。
+3)类定义
+表4-10 PaymentAction 类
+4 DepositAction
+ 1)标志
+      com.yctc.ar.web.pay.action.DepositAction
+ 2)简介
+      继承自ARBaseAction类，用于处理缴费业务的申请，跳转到缴费页面。
+3)类定义
+表4-11 DepositAction 类
+5 PaymentService
+ 1)标志
+   com.yctc.ar.service.pay.PaymentService
+ 2)简介
+   根据传入的实体bean的请求提供相应的数据库处理服务
+3)类定义
+表4-12 PaymentService 类
+6 PaymentDAO
+ 1)标志
+    com.yctc.ar.data.dao.PaymentDAO
+ 2)简介
+    针对数据库的操作类，主要修改用户帐户表，并调用钱箱CashboxDAO类，往钱箱中加钱。
+3)类定义
+表 4-13 PaymentDAO 类
+4.2.2 功能实现说明
+1 操作员处理用户缴费请求
+
+图 4-7 缴费业务时序图
+2 操作员处理用户缴纳押金业务请求
+
+图 4-8 押金业务时序图
+4.3 回退功能
+为操作员提供用户退款，费用回退等业务请求的处理。
+4.3.1模块设计描述
+
+图 4-9 回退业务类图
+◆DrawbackForm
+◢标识
+      com.yctc.ar.data.bean.DrawbackForm
+◢简介
+   操作员处理用户费用回退和退款业务的管理类，用于封装页面的数据访问规则信息。
+◢类定义
+表 4-14 DrawbackFrom类
+◆ DrawbackAction
+  ◢标识
+       com.yctc.ar.web.drawback.action.DrawbackAction
+  ◢简介
+      操作员处理用户费用回退和退款业务的管理类，用于封装页面的数据访问规则信息。
+  ◢类定义
+表 4-15 DrawbackAction类
+◆ RollbackAction
+  ◢标识
+      com.yctc.ar.web.drawback.action.RollbackAction
+  ◢简介
+  操作员处理用户费用回退和退款业务的管理类，用于封装页面的数据访问规则信息。
+  ◢类定义
+表 4-16 RollbackAction类
+◆ DrawbackService
+  ◢标识
+      com.yctc.ar.service.drawback.DrawbackService
+  ◢简介
+  根据传入的实体bean的请求提供相应的数据库处理服务
+  ◢类定义
+表4-17 DrawbackService类
+◆ DrawbackDAO
+  ◢标识
+    com.yctc.ar.data.dao.DrawbackDAO
+  ◢简介
+操作员处理用户费用回退和退款业务的管理类，用于封装页面的数据访问规
+则信息。
+◢类定义
+表 4-18 DrawbackDAO类
+4.3.2 功能实现说明
+◆ 操作员处理费用回退请求
+
+图 4-10 费用回退业务时序图
+◆操作员处理退款请求
+图 4-11 退款业务时序图
+4.4 调账
+调整用户的余额，增加或者减少。调整不会影响到钱箱中的金额，只是单纯对单个账户的调整。
+4.4.1 模块设计描述
+
+图 4-12 调账类图
+ ◆AjustForm
+ ◢标志
+     com.yctc.ar.data.bean.AjustForm
+ ◢简介
+     完成操作员对用户帐户进行调账任务的类，用于页面封装调账规则信息。
+ ◢类定义
+表 4-19 AjustForm类
+◆ AjustAction
+ ◢标志
+     com.yctc.ar.web.adjust.action.AjustAction
+ ◢简介
+     处理综合查询的请求，跳转到查询页面，并显示信息。
+ ◢类定义
+表 4-20 AjustAction类
+◆ AjustService
+ ◢标志
+   com.yctc.ar.service.adjust.AjustService
+ ◢简介
+   完成操作员对用户帐户进行调账任务的类，用于页面封装调账规则信息。
+ ◢类定义
+表 4-21 AjustService类
+◆ AjustDAO
+ ◢标志
+     com.yctc.ar.data.dao.AjustDAO
+ ◢简介
+     完成操作员对用户帐户进行调账任务的类，用于页面封装调账规则信息。
+ ◢类定义
+表 4-22 AjustDAO类
+
+4.4.2 功能实现说明
+◆ 调账时序图
+
+图 4-13 调账业务时序图
+4.5 综合查询
+操作员根据各种条件查询用户业务的日志表。
+4.5.1 模块设计描述
+
+图 4-14综合查询类图
+◆ MulQueryForm
+   ◢标志
+     com.yctc.ar.data.bean.MulQueryForm
+   ◢简介
+     完成操作员对用户日志的综合查询任务的类，用于页面封装综合查询信息。
+   ◢类定义
+表 4-23 MulQueryForm类
+◆ PayLog
+ ◢标志
+    com.yctc.ar.data.bean.PayLog
+ ◢简介
+    用于封装用户日志记录，供查询的时候使用。
+ ◢类定义
+表 4-24 PayLog 类
+
+◆ MulQueryAction
+   ◢标志
+     com.yctc.ar.web.query.action.MulQueryAction
+   ◢简介
+     完成操作员对用户日志的综合查询任务的类，用于页面的请求跳转。
+   ◢类定义
+表 4-25 MulQueryAction类
+◆ MulQueryService
+   ◢标志
+     com.yctc.ar.service.query.MulQueryService
+   ◢简介
+     根据传入的查询条件，到数据库中进行相应的查询。
+   ◢类定义
+表 4-26 MulQueryService类
+◆MulQueryDAO
+   ◢标志
+     com.yctc.ar.data.dao.MulQueryDAO
+   ◢简介
+     根据传入的查询条件，到数据库中进行相应的查询。
+   ◢类定义
+表 4-27 MulQueryDAO 类
+
+4.5.2 功能实现说明
+综合查询时序图
+
+图 4-15 综合插叙时序图
+4.6 钱箱权限管理
+通过对不同员工的权限管理，达到对钱箱的分等级管理。
+4.6.1 模块设计描述
+
+图 4-16 钱箱管理类图
+◆ ManageForm
+ ◢标志
+      com.yctc.ar.data.bean.ManageForm
+ ◢简介
+      处理权限管理业务，用于封装权限管理业务中的各种数据。
+ ◢类定义
+表 4- 28 ManageForm
+◆ Staff
+ ◢标志
+     com.yctc.ar.data.bean.Staff
+ ◢简介
+     职员类，用户封装职员信息。
+ ◢类定义
+表 4-29 Staff 类
+◆ ManageAction
+ ◢标志
+   com.yctc.ar.web.manage.action.ManageAction
+ ◢简介
+   处理权限管理业务，用于封装权限管理业务中的各种数据。
+ ◢类定义
+表 4-30 ManageAction
+◆ ManageService
+ ◢标志
+     com.yctc.ar.service.manage.ManageService
+ ◢简介
+     处理权限管理过程中，城市、部门、岗位、角色的创建以及分配。
+ ◢类定义
+ 表 4-31 ManageService 类
+◆ ManageDAO
+ ◢标志
+    com.yctc.ar.data.dao.ManageDAO
+ ◢简介
+    处理权限管理业务，根据传入的请求进行相应的处理。
+ ◢类定义
+表 4-32 ManageDAO
+4.6.2功能实现说明
+权限管理时序图
+
+图 4-17 权限管理时序图
+5 数据库设计  
+
+图4-18 AR系统数据库视图
+5.1实体定义
+5.1.1钱箱表
+表 4-33 钱箱表
+5.1.2钱箱增减日志表
+表 4-34 钱箱增减日志表
+5.1.3员工表
+表 4-34 员工表
+5.1.4用户表
+表 4-35 用户表
+5.1.5缴费日志表
+表 4-36 缴费日志表
+5.1.6角色表
+表4-37 角色表

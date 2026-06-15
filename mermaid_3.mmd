@@ -1,0 +1,69 @@
+flowchart TB
+    subgraph 用户管理包
+        UM1[用户注册登录]
+        UM2[权限管理]
+        UM3[角色管理]
+    end
+
+    subgraph 配置管理包
+        CM1[网站配置]
+        CM2[代理池配置]
+        CM3[系统配置]
+    end
+
+    subgraph 任务管理包
+        TM1[任务提交]
+        TM2[任务调度]
+        TM3[任务监控]
+    end
+
+    subgraph 爬虫引擎包
+        CE1[HTTP请求]
+        CE2[代理轮换]
+        CE3[验证码处理]
+    end
+
+    subgraph 数据解析包
+        DP1[HTML解析]
+        DP2[JSON解析]
+        DP3[字段提取]
+    end
+
+    subgraph 数据校验包
+        DV1[信用代码校验]
+        DV2[数据去重]
+        DV3[多源比对]
+    end
+
+    subgraph 监控告警包
+        MA1[实时监控]
+        MA2[日志记录]
+        MA3[告警通知]
+    end
+
+    subgraph 数据导出包
+        DE1[Excel导出]
+        DE2[PDF导出]
+        DE3[报表生成]
+    end
+
+    UM1 --> UM2
+    UM2 --> UM3
+    CM1 --> CE2
+    CM2 --> CE2
+    TM1 --> TM2
+    TM2 --> CE1
+    CE1 --> CE2
+    CE1 --> CE3
+    CE1 --> DP1
+    DP1 --> DP2
+    DP2 --> DP3
+    DP3 --> DV1
+    DV1 --> DV2
+    DV2 --> DV3
+    TM2 --> MA1
+    MA1 --> MA2
+    MA1 --> MA3
+    DV3 --> DE1
+    DV3 --> DE2
+    DE1 --> DE3
